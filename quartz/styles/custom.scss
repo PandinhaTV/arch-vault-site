@@ -325,7 +325,9 @@ body[data-slug*="/narrative/scripts/"] article {
     // only the scene: drop the writing notes around it
     article h2#where-it-sits, article h2#where-it-sits + ul,
     article h2#script,
-    article h3#if-game-state, article h3#if-game-state ~ * {
+    article h3#if-game-state,
+    article h3#if-game-state ~ *:not(h2#for-animators):not(h2#for-animators ~ *),
+    article h2#new-words, article h2#new-words ~ * {
       display: none !important;
     }
     article p:has(> code:first-child) { page-break-inside: avoid; break-inside: avoid; }
