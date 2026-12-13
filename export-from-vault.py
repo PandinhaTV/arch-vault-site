@@ -159,12 +159,33 @@ def epics_table(folder):
 OBSIDIAN_CALLOUT = re.compile(r"^>.*\]\(obsidian://[^)]*\).*\n(?:>.*\n?)*", re.M)
 OBSIDIAN_LINK = re.compile(r"\[([^\]]*)\]\(obsidian://[^)]*\)")
 
+
+# ---- script notes -------------------------------------------------------------
+# Narrative scripts (type: script) are rewritten into a screenplay shape that
+# custom.scss lays out, on screen and in print: the line ID's number, then the
+# speaker, then the direction, then the line, each on its own line. Action lines
+# become plain quotes; camera lines get a "Camera:" label. Lets the team use
+# Print -> Save as PDF on the site and get the screenplay layout, while the
+# script stays behind the password (PDF files are never shipped).
+SCRIPT_LINE = re.compile(r"^`[^`]*?_(\d+)`\s*\*\*(.+?)\*\*\s*\*\((.*?)\)\*:[ \t]*(.*)$", re.M)
+
+def screenplay(body):
+    body = re.sub(r"^>[ \t]*(ACTION|CAMERA)[ \t]*[-\u2014\u2013][ \t]*$\n?", "", body, flags=re.M)
+    # Cache's actions are what animation builds, so they get their own mark:
+    # **Animation** (bold) for his actions, *Camera* (italic) for shots, plain for the rest.
+    act = lambda m: (f"> **Animation** — {m.group(1)}" if re.search(r"\bCache\b", m.group(1)) else f"> {m.group(1)}")
+    body = re.sub(r"^>[ \t]*ACTION[ \t]*[-\u2014\u2013][ \t]*(.+)$", act, body, flags=re.M)
+    body = re.sub(r"^>[ \t]*CAMERA[ \t]*[-\u2014\u2013][ \t]*(.+)$", r"> *Camera* — \1", body, flags=re.M)
+    return SCRIPT_LINE.sub(lambda m: f"`{m.group(1)}` **{m.group(2)}**\\\n*({m.group(3)})*\\\n{m.group(4)}", body)
+
 attachments = set()
 n_protected = 0
 for p, body, is_open in found:
     body = OBSIDIAN_LINK.sub(r"\1", OBSIDIAN_CALLOUT.sub("", body))
     if EPICS_BLOCK.search(body):
         body = EPICS_BLOCK.sub(lambda _: epics_table(os.path.dirname(p)), body)
+    if FM_FIELD(body, "type") == "script":
+        body = screenplay(body)
     rel = os.path.relpath(p, VAULT)
     if rel == LANDING:
         rel = "index.md"

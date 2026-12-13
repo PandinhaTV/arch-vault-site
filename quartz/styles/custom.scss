@@ -242,3 +242,98 @@ body[data-slug$="art-gallery"] article,
   }
   p:has(img) br { display: none; }
 }
+
+// --- narrative scripts: screenplay layout -----------------------------------
+// Script notes (Narrative/Scripts) are reshaped by export-from-vault.py into
+// paragraphs of `NNN` **SPEAKER** / *(direction)* / line, and quotes for action.
+// Laid out like a screenplay on screen; in print (Print -> Save as PDF) the site
+// chrome is hidden, so the team gets the same layout as the approved script PDF
+// without the PDF ever being published.
+body[data-slug*="/narrative/scripts/"] article {
+  // dialogue: speaker centred, direction under it, line in a narrow column
+  p:has(> code:first-child) {
+    position: relative;
+    margin: 1.1rem 20% 1.1rem 16%;
+    > code:first-child {
+      position: absolute;
+      left: -22%;
+      top: 0.15rem;
+      background: none;
+      border: none;
+      padding: 0;
+      font-size: 0.75rem;
+      color: var(--gray);
+    }
+    > strong {
+      display: block;
+      text-align: center;
+      letter-spacing: 0.05em;
+    }
+    > em {
+      display: block;
+      text-align: center;
+      color: var(--darkgray);
+    }
+    > br { display: none; }
+  }
+  // action lines: a thin rule. Cache's actions (what animation builds): a thick
+  // rule, shaded and bold. Camera shots: a dashed box. Matches script2pdf.py.
+  blockquote {
+    border: none;
+    border-left: 2px solid var(--gray);
+    background: none;
+    box-shadow: none;
+    padding: 0.1rem 0 0.1rem 0.7rem;
+    margin: 0.9rem 0;
+    font-style: normal;
+    p { margin: 0; }
+  }
+  blockquote:has(> p > strong:first-child) {
+    border-left: 5px solid var(--dark);
+    background: var(--highlight);
+    padding: 0.45rem 0.7rem;
+    font-weight: 600;
+  }
+  blockquote:has(> p > em:first-child) {
+    border: 1px dashed var(--darkgray);
+    padding: 0.4rem 0.7rem;
+    font-size: 0.88rem;
+    > p > em:first-child { font-style: normal; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; }
+  }
+}
+
+@page { size: A4; margin: 16mm 22mm 14mm 26mm; }
+
+@media print {
+  // everything that is not the note itself
+  .left.sidebar, .right.sidebar, .page-header .breadcrumb-container, .page-footer,
+  footer, .backlinks, .graph, .search, .darkmode, .readermode, .explorer,
+  .mobile-only, .content-meta, .tags {
+    display: none !important;
+  }
+  body, body * {
+    background: none !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    box-shadow: none !important;
+  }
+  .page, .center { margin: 0 !important; padding: 0 !important; max-width: none !important; width: auto !important; }
+
+  body[data-slug*="/narrative/scripts/"] {
+    article, article * { color: #000 !important; }
+    article { font-family: "Courier Prime", "Courier New", Courier, monospace; font-size: 11pt; line-height: 1.25; }
+    // only the scene: drop the writing notes around it
+    article h2#where-it-sits, article h2#where-it-sits + ul,
+    article h2#script,
+    article h3#if-game-state, article h3#if-game-state ~ * {
+      display: none !important;
+    }
+    article p:has(> code:first-child) { page-break-inside: avoid; break-inside: avoid; }
+    .article-title { display: none !important; }
+    article p:has(> code:first-child) > code:first-child { color: #777 !important; }
+    article table { font-family: Georgia, "Times New Roman", serif; font-size: 10pt; }
+    article blockquote { break-inside: avoid; }
+    article blockquote:has(> p > strong:first-child) { background: #efefef !important; border-left-color: #000 !important; }
+    article blockquote:has(> p > em:first-child) { font-family: Arial, Helvetica, sans-serif; border-color: #555 !important; }
+  }
+}
