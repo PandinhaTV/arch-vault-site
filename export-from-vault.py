@@ -173,7 +173,7 @@ def screenplay(body):
     body = re.sub(r"^>[ \t]*(ACTION|CAMERA)[ \t]*[-\u2014\u2013][ \t]*$\n?", "", body, flags=re.M)
     # Cache's actions are what animation builds, so they get their own mark:
     # **Animation** (bold) for his actions, *Camera* (italic) for shots, plain for the rest.
-    act = lambda m: (f"> **Animation** — {m.group(1)}" if re.search(r"\bCache\b", m.group(1)) else f"> {m.group(1)}")
+    act = lambda m: (f"> **Animation** — {m.group(1)}" if re.match(r"Cache\b", m.group(1)) else f"> {m.group(1)}")
     body = re.sub(r"^>[ \t]*ACTION[ \t]*[-\u2014\u2013][ \t]*(.+)$", act, body, flags=re.M)
     body = re.sub(r"^>[ \t]*CAMERA[ \t]*[-\u2014\u2013][ \t]*(.+)$", r"> *Camera* — \1", body, flags=re.M)
     return SCRIPT_LINE.sub(lambda m: f"`{m.group(1)}` **{m.group(2)}**\\\n*({m.group(3)})*\\\n{m.group(4)}", body)
