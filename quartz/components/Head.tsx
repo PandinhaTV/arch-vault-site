@@ -26,6 +26,7 @@ export default (() => {
     const path = url.pathname as FullSlug
     const baseDir = fileData.slug === "404" ? path : pathToRoot(fileData.slug!)
     const iconPath = joinSegments(baseDir, "static/icon.png")
+    const eggScript = joinSegments(baseDir, "static/cache-egg.js")
 
     // Url of current page
     const socialUrl =
@@ -90,6 +91,7 @@ export default (() => {
         )}
 
         <link rel="icon" href={iconPath} />
+        <script src={eggScript} defer></script>
         <meta name="description" content={description} />
         <meta name="generator" content="Quartz" />
 

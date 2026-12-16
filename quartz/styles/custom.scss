@@ -339,3 +339,33 @@ body[data-slug*="/narrative/scripts/"] article {
     article blockquote:has(> p > em:first-child) { font-family: Arial, Helvetica, sans-serif; border-color: #555 !important; }
   }
 }
+
+// Easter egg (static/cache-egg.js): Cache slides up after extra scrolling at the end of a page
+.cache-egg {
+  position: fixed;
+  left: 50%;
+  bottom: 0;
+  z-index: 999;
+  width: min(260px, 60vw);
+  transform: translate(-50%, 110%);
+  transition: transform 0.45s cubic-bezier(0.2, 1.4, 0.4, 1);
+  cursor: pointer;
+  pointer-events: none;
+  img {
+    display: block;
+    width: 100%;
+    height: auto;
+    margin: 0;
+    filter: drop-shadow(0 6px 18px rgba(11, 132, 196, 0.35));
+  }
+  &.cache-egg--on {
+    transform: translate(-50%, 0);
+    pointer-events: auto;
+  }
+}
+
+@media print {
+  .cache-egg {
+    display: none !important;
+  }
+}
